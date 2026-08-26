@@ -3,6 +3,7 @@ import plotly.graph_objects as go
 import numpy as np
 import pandas as pd
 from scipy import stats
+from src.i18n import t
 
 # Cohesive modern theme constants
 DARK_BG = "#0f172a"
@@ -52,14 +53,13 @@ def apply_chart_theme(fig, title: str = "", height: int = 450):
     )
     return fig
 
-def plot_attrition_overview(df: pd.DataFrame):
+def plot_attrition_overview(df: pd.DataFrame, lang: str = "es"):
     """
     Generates Donut chart of Attrition vs Retention.
     """
-    # Count retention vs attrition
     no_count = df[df['Attrition_Binary'] == 0].shape[0]
     yes_count = df[df['Attrition_Binary'] == 1].shape[0]
-    labels = ['Retención (No)', 'Deserción (Yes)']
+    labels = [t('chart_retention_label', lang), t('chart_attrition_label', lang)]
     values = [no_count, yes_count]
     
     fig = go.Figure(data=[go.Pie(
@@ -71,9 +71,9 @@ def plot_attrition_overview(df: pd.DataFrame):
         hoverinfo='label+value+percent'
     )])
     
-    return apply_chart_theme(fig, title="Proporción General de Deserción vs Retención", height=380)
+    return apply_chart_theme(fig, title=t('chart_overview_title', lang), height=380)
 
-def plot_attrition_vs_age(df: pd.DataFrame):
+def plot_attrition_vs_age(df: pd.DataFrame, lang: str = "es"):
     """
     Replicates fig2: Grouped Bar Chart of Attrition & Retention across Ages.
     """
@@ -88,13 +88,13 @@ def plot_attrition_vs_age(df: pd.DataFrame):
         attrition_counts.append(val_counts.get(1, 0))
         
     fig = go.Figure(data=[
-        go.Bar(name='Retención (No)', x=ages, y=retention_counts, marker_color=COLOR_RETENTION),
-        go.Bar(name='Deserción (Yes)', x=ages, y=attrition_counts, marker_color=COLOR_ATTRITION)
+        go.Bar(name=t('chart_retention_label', lang), x=ages, y=retention_counts, marker_color=COLOR_RETENTION),
+        go.Bar(name=t('chart_attrition_label', lang), x=ages, y=attrition_counts, marker_color=COLOR_ATTRITION)
     ])
-    fig.update_layout(barmode='group', xaxis_title="Edad del Empleado", yaxis_title="Número de Empleados")
-    return apply_chart_theme(fig, title="Deserción vs Edad de Empleados (Attrition vs Age)", height=430)
+    fig.update_layout(barmode='group', xaxis_title=t('chart_age_x', lang), yaxis_title=t('chart_emp_y', lang))
+    return apply_chart_theme(fig, title=t('chart_age_title', lang), height=430)
 
-def plot_attrition_by_category(df: pd.DataFrame, column: str, title: str, x_label: str):
+def plot_attrition_by_category(df: pd.DataFrame, column: str, title: str, x_label: str, lang: str = "es"):
     """
     Replicates fig3 (JobRole), fig4 (MaritalStatus), fig5 (JobInvolvement), fig6 (JobLevel).
     """
@@ -109,13 +109,13 @@ def plot_attrition_by_category(df: pd.DataFrame, column: str, title: str, x_labe
         attrition_counts.append(val_counts.get(1, 0))
         
     fig = go.Figure(data=[
-        go.Bar(name='Retención (No)', x=categories, y=retention_counts, marker_color=COLOR_RETENTION),
-        go.Bar(name='Deserción (Yes)', x=categories, y=attrition_counts, marker_color=COLOR_ATTRITION)
+        go.Bar(name=t('chart_retention_label', lang), x=categories, y=retention_counts, marker_color=COLOR_RETENTION),
+        go.Bar(name=t('chart_attrition_label', lang), x=categories, y=attrition_counts, marker_color=COLOR_ATTRITION)
     ])
-    fig.update_layout(barmode='group', xaxis_title=x_label, yaxis_title="Número de Empleados")
+    fig.update_layout(barmode='group', xaxis_title=x_label, yaxis_title=t('chart_emp_y', lang))
     return apply_chart_theme(fig, title=title, height=430)
 
-def plot_income_by_role(df: pd.DataFrame):
+def plot_income_by_role(df: pd.DataFrame, lang: str = "es"):
     """
     Replicates fig8: Interactive Boxplots of Monthly Income across Job Roles.
     """
@@ -135,13 +135,13 @@ def plot_income_by_role(df: pd.DataFrame):
         ))
         
     fig.update_layout(
-        xaxis_title="Rol de Trabajo (Job Role)",
-        yaxis_title="Ingreso Mensual (USD)",
+        xaxis_title=t('chart_income_role_x', lang),
+        yaxis_title=t('chart_income_role_y', lang),
         showlegend=False
     )
-    return apply_chart_theme(fig, title="Distribución de Ingresos Mensuales por Rol de Trabajo", height=460)
+    return apply_chart_theme(fig, title=t('chart_income_role_title', lang), height=460)
 
-def plot_gender_income_box(df: pd.DataFrame):
+def plot_gender_income_box(df: pd.DataFrame, lang: str = "es"):
     """
     Replicates fig7: Monthly Income distribution by Gender.
     """
@@ -153,10 +153,10 @@ def plot_gender_income_box(df: pd.DataFrame):
         orientation="h",
         color_discrete_map={"Male": "#3b82f6", "Female": "#ec4899"}
     )
-    fig.update_layout(showlegend=False, xaxis_title="Ingreso Mensual (USD)", yaxis_title="Género")
-    return apply_chart_theme(fig, title="Distribución Salarial por Género", height=320)
+    fig.update_layout(showlegend=False, xaxis_title=t('chart_gender_income_x', lang), yaxis_title=t('chart_gender_income_y', lang))
+    return apply_chart_theme(fig, title=t('chart_gender_income_title', lang), height=320)
 
-def plot_gender_donut(df: pd.DataFrame):
+def plot_gender_donut(df: pd.DataFrame, lang: str = "es"):
     """
     Replicates fig10: Proportion of Employees by Gender.
     """
@@ -168,16 +168,15 @@ def plot_gender_donut(df: pd.DataFrame):
         marker=dict(colors=["#3b82f6", "#ec4899"], line=dict(color='#0f172a', width=2)),
         textinfo='label+percent'
     )])
-    return apply_chart_theme(fig, title="Distribución de la Plantilla por Género", height=320)
+    return apply_chart_theme(fig, title=t('chart_gender_donut_title', lang), height=320)
 
-def plot_kde_comparison(df: pd.DataFrame, column: str, title: str, xlabel: str):
+def plot_kde_comparison(df: pd.DataFrame, column: str, title: str, xlabel: str, lang: str = "es"):
     """
     Replicates KDE density plots for numerical features comparing leavers and stayers.
     """
     leavers = df[df['Attrition_Binary'] == 1][column].dropna().values
     stayers = df[df['Attrition_Binary'] == 0][column].dropna().values
     
-    # Calculate Gaussian KDE curves
     x_grid = np.linspace(df[column].min(), df[column].max(), 200)
     kde_leavers = stats.gaussian_kde(leavers)(x_grid) if len(leavers) > 1 else np.zeros_like(x_grid)
     kde_stayers = stats.gaussian_kde(stayers)(x_grid) if len(stayers) > 1 else np.zeros_like(x_grid)
@@ -185,19 +184,19 @@ def plot_kde_comparison(df: pd.DataFrame, column: str, title: str, xlabel: str):
     fig = go.Figure()
     fig.add_trace(go.Scatter(
         x=x_grid, y=kde_stayers, mode='lines', fill='tozeroy',
-        name='Empleados que se Quedan', line=dict(color=COLOR_RETENTION, width=2),
+        name=t('chart_kde_stayers', lang), line=dict(color=COLOR_RETENTION, width=2),
         fillcolor='rgba(59, 130, 246, 0.2)'
     ))
     fig.add_trace(go.Scatter(
         x=x_grid, y=kde_leavers, mode='lines', fill='tozeroy',
-        name='Empleados que se Marchan', line=dict(color=COLOR_ATTRITION, width=2),
+        name=t('chart_kde_leavers', lang), line=dict(color=COLOR_ATTRITION, width=2),
         fillcolor='rgba(239, 68, 68, 0.25)'
     ))
     
-    fig.update_layout(xaxis_title=xlabel, yaxis_title="Densidad Estimada")
+    fig.update_layout(xaxis_title=xlabel, yaxis_title=t('chart_kde_density_y', lang))
     return apply_chart_theme(fig, title=title, height=380)
 
-def plot_correlation_matrix(df: pd.DataFrame):
+def plot_correlation_matrix(df: pd.DataFrame, lang: str = "es"):
     """
     Replicates fig0/fig1: Full correlation matrix heatmap.
     """
@@ -211,13 +210,13 @@ def plot_correlation_matrix(df: pd.DataFrame):
         colorscale='RdBu_r',
         zmin=-1,
         zmax=1,
-        colorbar=dict(title="Correlación")
+        colorbar=dict(title=t('chart_corr_legend', lang))
     ))
     
     fig.update_layout(xaxis_tickangle=-45)
-    return apply_chart_theme(fig, title="Matriz de Correlación Numérica", height=650)
+    return apply_chart_theme(fig, title=t('chart_corr_title', lang), height=650)
 
-def plot_possible_attritions_dept(dept_series: pd.Series):
+def plot_possible_attritions_dept(dept_series: pd.Series, lang: str = "es"):
     """
     Replicates fig11: Predicted Attritions per Department.
     """
@@ -228,10 +227,10 @@ def plot_possible_attritions_dept(dept_series: pd.Series):
         text=dept_series.values,
         textposition='auto'
     )])
-    fig.update_layout(xaxis_title="Departamento", yaxis_title="Empleados en Riesgo")
-    return apply_chart_theme(fig, title="Posibles Deserciones por Departamento", height=380)
+    fig.update_layout(xaxis_title=t('chart_poss_dept_x', lang), yaxis_title=t('chart_poss_dept_y', lang))
+    return apply_chart_theme(fig, title=t('chart_poss_dept_title', lang), height=380)
 
-def plot_possible_attritions_role(role_series: pd.Series):
+def plot_possible_attritions_role(role_series: pd.Series, lang: str = "es"):
     """
     Replicates fig12: Predicted Attritions per Job Role.
     """
@@ -242,14 +241,14 @@ def plot_possible_attritions_role(role_series: pd.Series):
         text=role_series.values,
         textposition='auto'
     )])
-    fig.update_layout(xaxis_title="Rol de Trabajo", yaxis_title="Empleados en Riesgo", xaxis_tickangle=-30)
-    return apply_chart_theme(fig, title="Posibles Deserciones por Rol de Trabajo", height=420)
+    fig.update_layout(xaxis_title=t('chart_poss_role_x', lang), yaxis_title=t('chart_poss_role_y', lang), xaxis_tickangle=-30)
+    return apply_chart_theme(fig, title=t('chart_poss_role_title', lang), height=420)
 
-def plot_confusion_matrix_heatmap(cm: np.ndarray, model_name: str = "SVM"):
+def plot_confusion_matrix_heatmap(cm: np.ndarray, model_name: str = "SVM", lang: str = "es"):
     """
     Visualizes Confusion Matrix with TP, TN, FP, FN annotations.
     """
-    labels = ["Retención (0)", "Deserción (1)"]
+    labels = [t('chart_retention_label', lang), t('chart_attrition_label', lang)]
     annotations = []
     
     total = np.sum(cm)
@@ -271,28 +270,34 @@ def plot_confusion_matrix_heatmap(cm: np.ndarray, model_name: str = "SVM"):
     
     fig.update_layout(
         annotations=annotations,
-        xaxis_title="Predicción del Modelo",
-        yaxis_title="Valor Real",
+        xaxis_title=t('chart_cm_pred_x', lang),
+        yaxis_title=t('chart_cm_actual_y', lang),
         yaxis_autorange='reversed'
     )
-    return apply_chart_theme(fig, title=f"Matriz de Confusión ({model_name})", height=380)
+    return apply_chart_theme(fig, title=t('chart_cm_title', lang, name=model_name), height=380)
 
-def plot_pca_2d_scatter(pca_df: pd.DataFrame):
+def plot_pca_2d_scatter(pca_df: pd.DataFrame, lang: str = "es"):
     """
     Visualizes 2D PCA Scatter clústeres.
     """
+    label_ret = t('chart_retention_label', lang)
+    label_att = t('chart_attrition_label', lang)
+    
+    df_plot = pca_df.copy()
+    df_plot['Attrition_Display'] = [label_att if val == 1 else label_ret for val in df_plot['Attrition']]
+    
     fig = px.scatter(
-        pca_df,
+        df_plot,
         x='PCA 1',
         y='PCA 2',
-        color='Attrition_Label',
-        color_discrete_map={'Retención (No)': COLOR_RETENTION, 'Deserción (Yes)': COLOR_ATTRITION},
+        color='Attrition_Display',
+        color_discrete_map={label_ret: COLOR_RETENTION, label_att: COLOR_ATTRITION},
         opacity=0.75,
         hover_data=['PCA 1', 'PCA 2']
     )
-    return apply_chart_theme(fig, title="Proyección 2D por Análisis de Componentes Principales (PCA)", height=450)
+    return apply_chart_theme(fig, title=t('chart_pca_2d_title', lang), height=450)
 
-def plot_pca_variance_curve(cum_var: np.ndarray):
+def plot_pca_variance_curve(cum_var: np.ndarray, lang: str = "es"):
     """
     Visualizes Cumulative Explained Variance Curve.
     """
@@ -304,29 +309,39 @@ def plot_pca_variance_curve(cum_var: np.ndarray):
         line=dict(color='#8b5cf6', width=3),
         marker=dict(size=5, color='#c4b5fd')
     ))
-    fig.add_hline(y=90, line_dash="dash", line_color="#f59e0b", annotation_text="90% Varianza")
-    fig.update_layout(xaxis_title="Número de Componentes", yaxis_title="Varianza Explicada Acumulada (%)")
-    return apply_chart_theme(fig, title="Curva de Varianza Explicada Acumulada (PCA)", height=400)
+    fig.add_hline(y=90, line_dash="dash", line_color="#f59e0b", annotation_text=t('chart_pca_90_line', lang))
+    fig.update_layout(xaxis_title=t('chart_pca_var_x', lang), yaxis_title=t('chart_pca_var_y', lang))
+    return apply_chart_theme(fig, title=t('chart_pca_var_title', lang), height=400)
 
-def plot_tsne_2d_scatter(tsne_df: pd.DataFrame):
+def plot_tsne_2d_scatter(tsne_df: pd.DataFrame, lang: str = "es"):
     """
     Replicates fig_11: 2D t-SNE scatter plot.
     """
+    label_ret = t('chart_retention_label', lang)
+    label_att = t('chart_attrition_label', lang)
+    
+    df_plot = tsne_df.copy()
+    df_plot['Attrition_Display'] = [label_att if val == 1 else label_ret for val in df_plot['Attrition']]
+    
     fig = px.scatter(
-        tsne_df,
+        df_plot,
         x='X',
         y='Y',
-        color='Attrition_Label',
-        color_discrete_map={'Retención (No)': COLOR_RETENTION, 'Deserción (Yes)': COLOR_ATTRITION},
-        opacity=0.8,
-        title="Proyección 2D t-SNE del Dataset HR"
+        color='Attrition_Display',
+        color_discrete_map={label_ret: COLOR_RETENTION, label_att: COLOR_ATTRITION},
+        opacity=0.8
     )
-    return apply_chart_theme(fig, title="Proyección 2D t-SNE (Clustering No Lineal)", height=450)
+    return apply_chart_theme(fig, title=t('chart_tsne_2d_title', lang), height=450)
 
-def plot_tsne_3d_scatter(tsne_3d_df: pd.DataFrame):
+def plot_tsne_3d_scatter(tsne_3d_df: pd.DataFrame, lang: str = "es"):
     """
     Replicates fig9: 3D t-SNE interactive WebGL scatter plot.
     """
+    label_ret = t('chart_retention_label', lang)
+    label_att = t('chart_attrition_label', lang)
+    
+    hover_labels = [label_att if val == 1 else label_ret for val in tsne_3d_df['Attrition']]
+    
     fig = go.Figure(data=[go.Scatter3d(
         x=tsne_3d_df['X'],
         y=tsne_3d_df['Y'],
@@ -339,9 +354,9 @@ def plot_tsne_3d_scatter(tsne_3d_df: pd.DataFrame):
             opacity=0.85,
             colorbar=dict(title="Attrition", thickness=15, len=0.6)
         ),
-        text=tsne_3d_df['Attrition_Label'],
+        text=hover_labels,
         hoverinfo='text+x+y+z',
-        name='Empleados'
+        name='Employees'
     )])
     
     fig.update_layout(
@@ -351,9 +366,9 @@ def plot_tsne_3d_scatter(tsne_3d_df: pd.DataFrame):
             zaxis=dict(gridcolor=GRID_COLOR, backgroundcolor='rgba(0,0,0,0)')
         )
     )
-    return apply_chart_theme(fig, title="Proyección 3D Interactiva t-SNE (t-SNE 3D Embeddings)", height=550)
+    return apply_chart_theme(fig, title=t('chart_tsne_3d_title', lang), height=550)
 
-def plot_feature_importance(rf_model, feature_names: list, top_n: int = 12):
+def plot_feature_importance(rf_model, feature_names: list, top_n: int = 12, lang: str = "es"):
     """
     Plots top predictive features influencing employee attrition.
     """
@@ -373,5 +388,5 @@ def plot_feature_importance(rf_model, feature_names: list, top_n: int = 12):
             line=dict(color='#0f172a', width=1)
         )
     )])
-    fig.update_layout(xaxis_title="Importancia Relativa (Gini Importance)", yaxis_title="Variable")
-    return apply_chart_theme(fig, title=f"Top {top_n} Factores Determinantes en la Deserción Laboral", height=450)
+    fig.update_layout(xaxis_title=t('chart_feat_imp_x', lang), yaxis_title=t('chart_feat_imp_y', lang))
+    return apply_chart_theme(fig, title=t('chart_feat_imp_title', lang, n=top_n), height=450)
