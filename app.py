@@ -145,8 +145,9 @@ with tab_article:
         total_emp = len(df_filtered)
         render_kpi_card("Plantilla Evaluada", f"{total_emp:,}", "Empleados activos en muestra", "default")
     with kpi_col4:
-        att_rate = df_filtered['Attrition_Binary'].mean() * 100
-        render_kpi_card("Tasa Global de Deserción", f"{att_rate:.1f}%", f"{df_filtered['Attrition_Binary'].sum()} deserciones registradas", "danger" if att_rate > 15 else "success")
+        att_sum = int(df_filtered['Attrition_Binary'].astype(int).sum()) if total_emp > 0 else 0
+        att_rate = (float(df_filtered['Attrition_Binary'].astype(int).mean()) * 100) if total_emp > 0 else 0.0
+        render_kpi_card("Tasa Global de Deserción", f"{att_rate:.1f}%", f"{att_sum} deserciones registradas", "danger" if att_rate > 15 else "success")
         
     render_section_header(
         "1. El Impacto Estratégico y Económico de la Rotación de Personal",
@@ -484,13 +485,14 @@ with tab_simulator:
 with tab_data:
     render_section_header("Explorador y Exportación de Datos", "Consulte y descargue el conjunto de datos completo o filtrado.")
     
-    col_d_info1, col_d_info2, col_d_info3 = st.columns(3)
+    col_d_info1, col_d_info2, kpi_col3 = st.columns(3)
     with col_d_info1:
         render_kpi_card("Registros Filtrados", f"{len(df_filtered):,}", f"De un total de {len(df_raw):,}", "default")
     with col_d_info2:
         render_kpi_card("Columnas Disponibles", f"{df_filtered.shape[1]}", "Variables demográficas y laborales", "default")
-    with col_d_info3:
-        render_kpi_card("Tasa de Retención Filtrada", f"{(100 - df_filtered['Attrition_Binary'].mean() * 100):.1f}%", "Permanencia en la organización", "success")
+    with kpi_col3:
+        retention_rate = (100.0 - (float(df_filtered['Attrition_Binary'].astype(int).mean()) * 100)) if len(df_filtered) > 0 else 100.0
+        render_kpi_card("Tasa de Retención Filtrada", f"{retention_rate:.1f}%", "Permanencia en la organización", "success")
         
     st.dataframe(df_filtered, use_container_width=True)
     

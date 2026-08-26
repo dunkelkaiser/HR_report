@@ -28,17 +28,17 @@ def get_clean_data(df_raw: pd.DataFrame) -> pd.DataFrame:
     """
     df = df_raw.copy()
     
-    # Binary numeric conversion for analytical plots
-    if df['Attrition'].dtype == object:
-        df['Attrition_Binary'] = df['Attrition'].apply(lambda x: 1 if str(x).strip().lower() == 'yes' else 0)
+    # Robust integer binary conversion (works across all pandas versions & string dtypes)
+    if 'Attrition' in df.columns:
+        df['Attrition_Binary'] = df['Attrition'].astype(str).str.strip().str.lower().isin(['yes', '1', 'true']).astype(int)
     else:
-        df['Attrition_Binary'] = df['Attrition']
+        df['Attrition_Binary'] = 0
         
-    if 'Over18' in df.columns and df['Over18'].dtype == object:
-        df['Over18_Binary'] = df['Over18'].apply(lambda x: 1 if str(x).strip().upper() == 'Y' else 0)
+    if 'Over18' in df.columns:
+        df['Over18_Binary'] = df['Over18'].astype(str).str.strip().str.upper().isin(['Y', 'YES', '1', 'TRUE']).astype(int)
         
-    if 'OverTime' in df.columns and df['OverTime'].dtype == object:
-        df['OverTime_Binary'] = df['OverTime'].apply(lambda x: 1 if str(x).strip().lower() == 'yes' else 0)
+    if 'OverTime' in df.columns:
+        df['OverTime_Binary'] = df['OverTime'].astype(str).str.strip().str.lower().isin(['yes', '1', 'true']).astype(int)
         
     return df
 
@@ -53,8 +53,8 @@ def prepare_ml_data(df_raw: pd.DataFrame, test_size: float = 0.25, random_state:
     """
     df = df_raw.copy()
     
-    # Target variable
-    y = df['Attrition'].apply(lambda x: 1 if str(x).strip().lower() == 'yes' or x == 1 else 0)
+    # Target variable (robust boolean to int)
+    y = df['Attrition'].astype(str).str.strip().str.lower().isin(['yes', '1', 'true']).astype(int)
     
     # Store employee identifiers
     if 'EmployeeNumber' in df.columns:
@@ -77,7 +77,7 @@ def prepare_ml_data(df_raw: pd.DataFrame, test_size: float = 0.25, random_state:
     
     # Preprocess binary OverTime
     if 'OverTime' in df.columns:
-        df['OverTime'] = df['OverTime'].apply(lambda x: 1 if str(x).strip().lower() == 'yes' else 0)
+        df['OverTime'] = df['OverTime'].astype(str).str.strip().str.lower().isin(['yes', '1', 'true']).astype(int)
         
     x_numerical = df.drop(columns=existing_drop_cols).select_dtypes(include=[np.number])
     
