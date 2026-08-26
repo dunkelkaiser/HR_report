@@ -11,6 +11,74 @@
     max-width: 1400px;
 }
 
+/* Sidebar top padding reduction to elevate text */
+[data-testid="stSidebar"] {
+    background-color: #0d1322 !important;
+}
+
+[data-testid="stSidebar"] .block-container {
+    padding-top: 0.5rem !important;
+    padding-bottom: 2rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+}
+
+[data-testid="stSidebarHeader"] {
+    padding-top: 0rem !important;
+    padding-bottom: 0rem !important;
+    height: 1.2rem !important;
+    min-height: 1.2rem !important;
+}
+
+/* Sidebar Brand Header */
+.sidebar-header-box {
+    margin-top: -1rem;
+    margin-bottom: 0.5rem;
+}
+
+.sidebar-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    letter-spacing: -0.01em;
+}
+
+.sidebar-subtitle {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.35;
+    margin-bottom: 0.6rem;
+}
+
+/* Language selector container styling */
+div[data-testid="stRadio"] > div[role="radiogroup"] {
+    display: flex;
+    flex-direction: row;
+    gap: 0.35rem;
+    background: rgba(30, 41, 59, 0.7);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+div[data-testid="stRadio"] > div[role="radiogroup"] > label {
+    flex: 1;
+    justify-content: center;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: 6px;
+    margin: 0;
+    transition: all 0.2s ease;
+}
+
+div[data-testid="stRadio"] > div[role="radiogroup"] > label:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
 /* Glassmorphic Cards */
 .hr-card {
     background: linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.85) 100%);

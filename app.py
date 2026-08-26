@@ -18,6 +18,7 @@ if os.path.exists(css_path):
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 # Import internal modules
+from src.i18n import t
 from src.data_processing import load_raw_data, get_clean_data, prepare_ml_data, filter_dataframe
 from src.ml_engine import (
     train_models, evaluate_model, run_cross_validation,
@@ -47,47 +48,70 @@ ml_data = prepare_ml_data(df_raw)
 # Sidebar: Controls, Global Filters & Tuning
 # -----------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("### 🏢 **HR Intelligence Center**")
-    st.markdown("<small style='color:#94a3b8;'>Plataforma Integral de Analítica & Predicción de Deserción</small>", unsafe_allow_html=True)
+    # Check if lang exists in session_state, default to 'es'
+    if 'lang' not in st.session_state:
+        st.session_state['lang'] = 'es'
+
+    # Top Brand Header (elevated with CSS)
+    st.markdown(f"""
+    <div class="sidebar-header-box">
+        <div class="sidebar-title">🏢 HR Intelligence Center</div>
+        <div class="sidebar-subtitle">{t('sidebar_brand_subtitle', st.session_state['lang'])}</div>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Language Switcher (located in the red box area)
+    current_index = 0 if st.session_state['lang'] == 'es' else 1
+    selected_lang_label = st.radio(
+        label="Idioma / Language:",
+        options=["🇪🇸 Español", "🇺🇸 English"],
+        index=current_index,
+        horizontal=True,
+        key="app_language",
+        label_visibility="collapsed"
+    )
+    lang = "es" if "Español" in selected_lang_label else "en"
+    st.session_state['lang'] = lang
+    
     st.markdown("---")
     
-    st.markdown("#### 🎯 **Filtros Globales de Plantilla**")
+    st.markdown(f"#### {t('sidebar_filters_header', lang)}")
     
     # Department Filter
     all_depts = sorted(df_clean['Department'].unique().tolist())
-    selected_depts = st.multiselect("Departamento:", all_depts, default=all_depts)
+    selected_depts = st.multiselect(t('sidebar_dept_label', lang), all_depts, default=all_depts)
     
     # Job Role Filter
     all_roles = sorted(df_clean['JobRole'].unique().tolist())
-    selected_roles = st.multiselect("Rol de Trabajo:", all_roles, default=[])
+    selected_roles = st.multiselect(t('sidebar_role_label', lang), all_roles, default=[])
     
     # Gender Filter
     all_genders = sorted(df_clean['Gender'].unique().tolist())
-    selected_genders = st.multiselect("Género:", all_genders, default=all_genders)
+    selected_genders = st.multiselect(t('sidebar_gender_label', lang), all_genders, default=all_genders)
     
     # Age Range Filter
     min_age, max_age = int(df_clean['Age'].min()), int(df_clean['Age'].max())
-    selected_age = st.slider("Rango de Edad:", min_age, max_age, (min_age, max_age))
+    selected_age = st.slider(t('sidebar_age_label', lang), min_age, max_age, (min_age, max_age))
     
     # Income Range Filter
     min_inc, max_inc = int(df_clean['MonthlyIncome'].min()), int(df_clean['MonthlyIncome'].max())
-    selected_income = st.slider("Ingreso Mensual (USD):", min_inc, max_inc, (min_inc, max_inc), step=500)
+    selected_income = st.slider(t('sidebar_income_label', lang), min_inc, max_inc, (min_inc, max_inc), step=500)
     
     # Marital Status Filter
     all_marital = sorted(df_clean['MaritalStatus'].unique().tolist())
-    selected_marital = st.multiselect("Estado Civil:", all_marital, default=all_marital)
+    selected_marital = st.multiselect(t('sidebar_marital_label', lang), all_marital, default=all_marital)
     
     st.markdown("---")
-    st.markdown("#### ⚙️ **Configuración del Modelo ML**")
-    svm_c = st.slider("SVM Parámetro C (Regularización):", min_value=1.0, max_value=50.0, value=15.0, step=1.0)
-    svm_weight = st.slider("Peso para Deserción (Class Weight Ratio):", min_value=1.0, max_value=20.0, value=5.0, step=0.5)
+    st.markdown(f"#### {t('sidebar_ml_header', lang)}")
+    svm_c = st.slider(t('sidebar_svm_c_label', lang), min_value=1.0, max_value=50.0, value=15.0, step=1.0)
+    svm_weight = st.slider(t('sidebar_svm_w_label', lang), min_value=1.0, max_value=20.0, value=5.0, step=0.5)
     
     st.markdown("---")
-    st.markdown("""
+    st.markdown(f"""
     <div style='font-size:0.78rem; color:#64748b;'>
-        <b>Proyecto Modelo de Portafolio</b><br>
-        Replicación y evolución de reporte analítico basado en Datapane hacia Streamlit 2.0.<br>
-        <i>Dataset: IBM HR Analytics (1,470 registros)</i>
+        <b>{t('sidebar_footer_title', lang)}</b><br>
+        {t('sidebar_footer_desc', lang)}<br>
+        <i>{t('sidebar_footer_dataset', lang)}</i>
     </div>
     """, unsafe_allow_html=True)
 
@@ -115,20 +139,20 @@ eval_rf = evaluate_model(trained_models['random_forest'], ml_data['X_test'], ml_
 # Main Application Header
 # -----------------------------------------------------------------------------
 render_hero_banner(
-    title="Human Resources Attrition Intelligence Platform",
-    subtitle="Diagnóstico integral de rotación de personal, análisis de equidad e ingresos, y predicción temprana de deserción laboral mediante Machine Learning (SVM, Regresión Logística y t-SNE 3D).",
-    badge_text="Portfolio Showcase • Streamlit & Machine Learning Edition"
+    title=t('hero_title', lang),
+    subtitle=t('hero_subtitle', lang),
+    badge_text=t('hero_badge', lang)
 )
 
 # -----------------------------------------------------------------------------
 # Navigation Tabs
 # -----------------------------------------------------------------------------
 tab_article, tab_dashboard, tab_ml_studio, tab_simulator, tab_data = st.tabs([
-    "📰 Reporte Ejecutivo (Article)",
-    "📊 Dashboard Operativo (Dashboard)",
-    "🧠 Machine Learning & t-SNE 3D",
-    "🔮 Simulador Individual (What-If)",
-    "💾 Explorador de Datos"
+    t('tab_article', lang),
+    t('tab_dashboard', lang),
+    t('tab_ml', lang),
+    t('tab_simulator', lang),
+    t('tab_data', lang)
 ])
 
 # =============================================================================
@@ -138,76 +162,72 @@ with tab_article:
     # Context KPIs Banner
     kpi_col1, kpi_col2, kpi_col3, kpi_col4 = st.columns(4)
     with kpi_col1:
-        render_kpi_card("Días Promedio para Cubrir Vacante", "42 Días", "Tiempo medio de reclutamiento", "warning")
+        render_kpi_card(t('kpi_fill_post', lang), t('kpi_fill_post_val', lang), t('kpi_fill_post_sub', lang), "warning")
     with kpi_col2:
-        render_kpi_card("Coste Salarial por Reemplazo", "15% - 20%", "Del salario anual del empleado", "danger")
+        render_kpi_card(t('kpi_salary_cost', lang), t('kpi_salary_cost_val', lang), t('kpi_salary_cost_sub', lang), "danger")
     with kpi_col3:
         total_emp = len(df_filtered)
-        render_kpi_card("Plantilla Evaluada", f"{total_emp:,}", "Empleados activos en muestra", "default")
+        render_kpi_card(t('kpi_headcount', lang), f"{total_emp:,}", t('kpi_headcount_sub', lang), "default")
     with kpi_col4:
         att_sum = int(df_filtered['Attrition_Binary'].astype(int).sum()) if total_emp > 0 else 0
         att_rate = (float(df_filtered['Attrition_Binary'].astype(int).mean()) * 100) if total_emp > 0 else 0.0
-        render_kpi_card("Tasa Global de Deserción", f"{att_rate:.1f}%", f"{att_sum} deserciones registradas", "danger" if att_rate > 15 else "success")
+        render_kpi_card(t('kpi_attrition_rate', lang), f"{att_rate:.1f}%", f"{att_sum} {t('kpi_attrition_rate_sub', lang)}", "danger" if att_rate > 15 else "success")
         
     render_section_header(
-        "1. El Impacto Estratégico y Económico de la Rotación de Personal",
-        "Contratar, capacitar y retener talento calificado son desafíos críticos para cualquier organización moderna."
+        t('art_sec1_title', lang),
+        t('art_sec1_sub', lang)
     )
     
-    st.markdown("""
-    Contratar, capacitar y retener empleados son tareas sumamente complejas que requieren grandes inversiones de capital, tiempo y habilidades.
+    st.markdown(f"""
+    {t('art_sec1_p1', lang)}
     
-    > **Dato Clave de Industria:** *"Las pequeñas y medianas empresas dedican hasta un **40% de su tiempo** en tareas que no generan ingresos directos, como los procesos de contratación y reemplazo."*
+    > **{('Dato Clave:' if lang == 'es' else 'Key Industry Insight:')}** *"{t('art_sec1_quote', lang)}"*
     
-    Por este motivo, resulta fundamental dedicar recursos analíticos para **identificar las causas raíz de la rotación de personal**, retener a los colaboradores clave y reducir la fuga de conocimiento acumulado. Al minimizar la deserción temprana, las empresas liberan capacidad financiera y operativa para innovar y crecer.
+    {t('art_sec1_p2', lang)}
     """)
     
-    render_callout("""
-    <b>Acerca del Conjunto de Datos:</b> Este estudio utiliza el dataset oficial <i>IBM HR Analytics Employee Attrition & Performance</i>, compuesto por 1,470 perfiles profesionales y 35 dimensiones laborales (satisfacción en el entorno, equilibrio trabajo-vida, ingresos, nivel del puesto, distancia al hogar y evaluaciones de desempeño).
-    """, "info")
+    render_callout(t('art_sec1_callout', lang), "info")
     
     # Age vs Attrition Section
-    render_section_header("2. Dinámica Generacional: Deserción en Función de la Edad", "Análisis del comportamiento de renuncia en los diferentes rangos etarios.")
+    render_section_header(t('art_sec2_title', lang), t('art_sec2_sub', lang))
     
     col_age_chart, col_age_text = st.columns([7, 5])
     with col_age_chart:
-        st.plotly_chart(plot_attrition_vs_age(df_filtered), use_container_width=True)
+        st.plotly_chart(plot_attrition_vs_age(df_filtered, lang=lang), use_container_width=True)
     with col_age_text:
-        st.markdown("""
-        #### 📌 Hallazgos Principales:
-        - **Pico de Deserción en Jóvenes Profesionales:** La tasa de deserción es significativamente más elevada en edades comprendidas entre **18 y 30 años**, tras lo cual desciende de forma marcada.
-        - **Riesgo en Colaboradores en sus 30s:** La coincidencia de renuncias alrededor de los 30 años representa el mayor impacto financiero para la empresa, dado que estos perfiles ya han recibido capacitaciones especializadas y se encuentran en su etapa de mayor rendimiento productivo.
-        - **Estabilidad Madura:** Los colaboradores mayores de 40 años demuestran una lealtad y retención significativamente superior, impulsada por mayor satisfacción y niveles de compensación consolidados.
+        st.markdown(f"""
+        #### 📌 {t('art_sec2_insights_title', lang)}
+        - {t('art_sec2_i1', lang)}
+        - {t('art_sec2_i2', lang)}
+        - {t('art_sec2_i3', lang)}
         """)
         
     # Job Role & Income Section
-    render_section_header("3. Roles en Zona Roja y Distribución de Ingresos", "Identificación de puestos con mayor vulnerabilidad y análisis de compensaciones.")
+    render_section_header(t('art_sec3_title', lang), t('art_sec3_sub', lang))
     
     col_role_chart, col_role_box = st.columns([6, 6])
     with col_role_chart:
-        st.plotly_chart(plot_attrition_by_category(df_filtered, 'JobRole', "Deserción por Rol de Trabajo (Job Role)", "Puesto"), use_container_width=True)
+        st.plotly_chart(plot_attrition_by_category(df_filtered, 'JobRole', t('chart_role_title', lang), t('chart_role_x', lang), lang=lang), use_container_width=True)
     with col_role_box:
-        st.plotly_chart(plot_income_by_role(df_filtered), use_container_width=True)
+        st.plotly_chart(plot_income_by_role(df_filtered, lang=lang), use_container_width=True)
         
-    st.markdown("""
-    #### ⚠️ Diagnóstico por Departamentos y Puestos:
-    1. **Representantes de Ventas (*Sales Representatives*):** Zona de **Alerta Roja**. La relación entre retención y deserción es casi de **1:1**. La causa principal identificada es un ingreso mensual medio sustancialmente inferior al del resto de la empresa y alta presión de metas.
-    2. **Técnicos de Laboratorio (*Laboratory Technicians*):** Zona de **Alto Riesgo**. Área técnica altamente sensible donde la pérdida de personal implica perder la inversión en certificaciones y manejo de instrumentación especializada.
-    3. **Recursos Humanos e Investigadores Científicos:** Zonas de **Alerta Amarilla**. Colaboradores con acceso a información confidencial y desarrollo estratégico donde esquemas de trabajo híbrido (e.g. 3 días presencial / 2 días remoto) pueden elevar drásticamente la satisfacción.
+    st.markdown(f"""
+    #### ⚠️ {t('art_sec3_diag_title', lang)}
+    1. {t('art_sec3_d1', lang)}
+    2. {t('art_sec3_d2', lang)}
+    3. {t('art_sec3_d3', lang)}
     """)
     
     # Gender Equity Section
-    render_section_header("4. Auditoría de Equidad Salarial y Demografía por Género", "Evaluación de posibles sesgos de género en remuneración y composición laboral.")
+    render_section_header(t('art_sec4_title', lang), t('art_sec4_sub', lang))
     
     col_gen_box, col_gen_donut = st.columns([6, 6])
     with col_gen_box:
-        st.plotly_chart(plot_gender_income_box(df_filtered), use_container_width=True)
+        st.plotly_chart(plot_gender_income_box(df_filtered, lang=lang), use_container_width=True)
     with col_gen_donut:
-        st.plotly_chart(plot_gender_donut(df_filtered), use_container_width=True)
+        st.plotly_chart(plot_gender_donut(df_filtered, lang=lang), use_container_width=True)
         
-    render_callout("""
-    <b>Conclusión de Equidad:</b> La distribución de ingresos entre hombres y mujeres se encuentra equilibrada en todos los percentiles salariales, demostrando ausencia de brechas salariales sistemáticas de género en la organización.
-    """, "success")
+    render_callout(t('art_sec4_callout', lang), "success")
 
 # =============================================================================
 # TAB 2: DASHBOARD OPERATIVO DE RETENCIÓN (DASHBOARD)
@@ -237,25 +257,25 @@ with tab_dashboard:
     # Executive KPIs
     kpi_d1, kpi_d2, kpi_d3, kpi_d4 = st.columns(4)
     with kpi_d1:
-        render_kpi_card("Posibles Deserciones Detectadas", f"{len(possible_lefts)}", f"En muestra de prueba ({len(test_df_subset)} empleados)", "danger")
+        render_kpi_card(t('dash_kpi_detected', lang), f"{len(possible_lefts)}", t('dash_kpi_detected_sub', lang, n=len(test_df_subset)), "danger")
     with kpi_d2:
-        render_kpi_card("Depto. con Mayor Riesgo", f"{highest_risk_dept_name}", "Basado en tasa de renuncia relativa", "warning")
+        render_kpi_card(t('dash_kpi_highestrisk', lang), f"{highest_risk_dept_name}", t('dash_kpi_highestrisk_sub', lang), "warning")
     with kpi_d3:
-        render_kpi_card("Tasa Máxima de Deserción", f"{highest_risk_rate:.1%}", f"En departamento de {highest_risk_dept_name}", "danger")
+        render_kpi_card(t('dash_kpi_maxrate', lang), f"{highest_risk_rate:.1%}", t('dash_kpi_maxrate_sub', lang, dept=highest_risk_dept_name), "danger")
     with kpi_d4:
         recall_val = eval_svm['recall']
-        render_kpi_card("Sensibilidad del Modelo (Recall)", f"{recall_val:.1%}", "Capacidad de capturar renuncias reales", "success")
+        render_kpi_card(t('dash_kpi_recall', lang), f"{recall_val:.1%}", t('dash_kpi_recall_sub', lang), "success")
         
-    render_section_header("Distribución Operativa del Riesgo de Deserción", "Desglose de colaboradores clasificados en riesgo por departamento y rol.")
+    render_section_header(t('dash_sec1_title', lang), t('dash_sec1_sub', lang))
     
     col_p_dept, col_p_role = st.columns([5, 7])
     with col_p_dept:
-        st.plotly_chart(plot_possible_attritions_dept(dept_at_risk), use_container_width=True)
+        st.plotly_chart(plot_possible_attritions_dept(dept_at_risk, lang=lang), use_container_width=True)
     with col_p_role:
         role_at_risk = possible_lefts['JobRole'].value_counts()
-        st.plotly_chart(plot_possible_attritions_role(role_at_risk), use_container_width=True)
+        st.plotly_chart(plot_possible_attritions_role(role_at_risk, lang=lang), use_container_width=True)
         
-    render_section_header("Tabla de Auditoría de Empleados en Riesgo", "Listado individualizado de colaboradores con alta probabilidad de deserción detectados por el modelo de ML.")
+    render_section_header(t('dash_sec2_title', lang), t('dash_sec2_sub', lang))
     
     # Filterable at-risk table
     display_cols = ['EmployeeNumber', 'Age', 'Department', 'JobRole', 'MonthlyIncome', 'JobSatisfaction', 'OverTime', 'YearsAtCompany', 'Probabilidad_Riesgo']
@@ -271,149 +291,143 @@ with tab_dashboard:
         hide_index=True
     )
     
-    st.markdown(get_csv_download_link(possible_lefts, "empleados_en_riesgo_hr.csv", "📥 Descargar Lista de Empleados en Riesgo (CSV)"), unsafe_allow_html=True)
+    st.markdown(get_csv_download_link(possible_lefts, "empleados_en_riesgo_hr.csv", t('dash_download_btn', lang)), unsafe_allow_html=True)
     
-    render_callout("""
-    <b>Guía Metodológica de Indicadores:</b>
-    <ul>
-        <li><b>Posibles Deserciones:</b> Total de colaboradores que el algoritmo clasifica como candidatos a renuncia en el conjunto de prueba.</li>
-        <li><b>Tasa de Deserción Relativa:</b> Razón entre las deserciones proyectadas y el tamaño total de la muestra en cada departamento.</li>
-        <li><b>Priorización:</b> Recursos Humanos debe focalizar entrevistas de retención y revisión de paquetes salariales en los perfiles con probabilidad superior al 70%.</li>
-    </ul>
-    """, "info")
+    render_callout(t('dash_callout', lang), "info")
 
 # =============================================================================
 # TAB 3: MACHINE LEARNING & REDUCCIÓN DE DIMENSIONALIDAD (TECHNICAL STUDIO)
 # =============================================================================
 with tab_ml_studio:
-    render_section_header("Evaluación y Rendimiento de Modelos de Machine Learning", "Comparativa de algoritmos de clasificación bajo condiciones de clases desbalanceadas.")
+    render_section_header(t('ml_sec1_title', lang), t('ml_sec1_sub', lang))
     
     col_m_select, col_m_summary = st.columns([4, 8])
     with col_m_select:
+        model_options = [
+            "Support Vector Machine (Linear SVM)",
+            "Regresión Logística Balanceada" if lang == "es" else "Balanced Logistic Regression",
+            "Random Forest Classifier"
+        ]
         selected_model_tab = st.selectbox(
-            "Seleccionar Modelo para Inspección:",
-            ["Support Vector Machine (Linear SVM)", "Regresión Logística Balanceada", "Random Forest Classifier"]
+            t('ml_select_model', lang),
+            model_options
         )
         
         if "SVM" in selected_model_tab:
             active_eval = eval_svm
-            active_name = "SVM Lineal"
-        elif "Logística" in selected_model_tab:
+            active_name = "SVM Lineal" if lang == "es" else "Linear SVM"
+        elif "Logística" in selected_model_tab or "Logistic" in selected_model_tab:
             active_eval = eval_lr
-            active_name = "Regresión Logística"
+            active_name = "Regresión Logística" if lang == "es" else "Logistic Regression"
         else:
             active_eval = eval_rf
             active_name = "Random Forest"
             
         st.markdown(f"""
         <div class="hr-card">
-            <h4 style="margin-top:0; color:#f8fafc;">Métricas ({active_name}):</h4>
-            <p><b>Exactitud (Accuracy):</b> {active_eval['accuracy']:.2%}</p>
-            <p><b>Sensibilidad (Recall):</b> {active_eval['recall']:.2%}</p>
-            <p><b>Precisión:</b> {active_eval['precision']:.2%}</p>
-            <p><b>F1-Score:</b> {active_eval['f1_score']:.2%}</p>
+            <h4 style="margin-top:0; color:#f8fafc;">{t('ml_metrics_title', lang, name=active_name)}</h4>
+            <p><b>{t('ml_acc', lang)}</b> {active_eval['accuracy']:.2%}</p>
+            <p><b>{t('ml_rec', lang)}</b> {active_eval['recall']:.2%}</p>
+            <p><b>{t('ml_prec', lang)}</b> {active_eval['precision']:.2%}</p>
+            <p><b>{t('ml_f1', lang)}</b> {active_eval['f1_score']:.2%}</p>
         </div>
         """, unsafe_allow_html=True)
         
     with col_m_summary:
-        st.plotly_chart(plot_confusion_matrix_heatmap(active_eval['confusion_matrix'], active_name), use_container_width=True)
+        st.plotly_chart(plot_confusion_matrix_heatmap(active_eval['confusion_matrix'], active_name, lang=lang), use_container_width=True)
         
-    render_callout("""
-    <b>Manejo del Desbalanceo de Clases:</b> En problemas de deserción de RRHH, la clase de interés (<i>Attrition = 1</i>) es minoritaria (~16%). Un modelo ingenuo sin ajuste de pesos predeciría siempre retención con 84% de exactitud pero cero utilidad práctica. Mediante <b>class_weighting</b> penalizamos severamente los Falsos Negativos (Error Tipo II: no detectar a un empleado que va a renunciar), maximizando el <b>Recall</b>.
-    """, "warning")
+    render_callout(t('ml_callout_imbalance', lang), "warning")
     
     # Feature Importances & Cross Validation
     col_feat_imp, col_cv = st.columns([7, 5])
     with col_feat_imp:
-        st.plotly_chart(plot_feature_importance(trained_models['random_forest'], ml_data['feature_names']), use_container_width=True)
+        st.plotly_chart(plot_feature_importance(trained_models['random_forest'], ml_data['feature_names'], lang=lang), use_container_width=True)
     with col_cv:
-        st.markdown("#### 🔄 **Validación Cruzada K-Fold (10 Splits)**")
+        st.markdown(f"#### {t('ml_cv_title', lang)}")
         cv_res = run_cross_validation(ml_data['X_train'], ml_data['y_train'], model_type='svm' if 'SVM' in selected_model_tab else 'logistic_regression')
         
         st.markdown(f"""
-        - **Accuracy Promedio:** `{cv_res['mean_accuracy']:.2%}` ± `{cv_res['std_accuracy']:.2%}`
-        - **Recall Promedio (Sensibilidad):** `{cv_res['mean_recall']:.2%}` ± `{cv_res['std_recall']:.2%}`
-        - **Precisión Promedio:** `{cv_res['mean_precision']:.2%}` ± `{cv_res['std_precision']:.2%}`
-        - **F1-Score Promedio:** `{cv_res['mean_f1']:.2%}` ± `{cv_res['std_f1']:.2%}`
+        - **{t('ml_cv_acc', lang)}** `{cv_res['mean_accuracy']:.2%}` ± `{cv_res['std_accuracy']:.2%}`
+        - **{t('ml_cv_rec', lang)}** `{cv_res['mean_recall']:.2%}` ± `{cv_res['std_recall']:.2%}`
+        - **{t('ml_cv_prec', lang)}** `{cv_res['mean_precision']:.2%}` ± `{cv_res['std_precision']:.2%}`
+        - **{t('ml_cv_f1', lang)}** `{cv_res['mean_f1']:.2%}` ± `{cv_res['std_f1']:.2%}`
         """)
         
-        st.markdown("""
-        La validación cruzada confirma una capacidad de generalización consistente en datos no observados, evitando el sobreajuste (*overfitting*).
-        """)
+        st.markdown(t('ml_cv_desc', lang), unsafe_allow_html=True)
         
     # Dimensionality Reduction: PCA & t-SNE
-    render_section_header("Reducción de Dimensionalidad: PCA & t-SNE 2D/3D", "Proyección no lineal de 30+ variables laborales para visualizar la separabilidad del clúster de deserción.")
+    render_section_header(t('ml_dim_title', lang), t('ml_dim_sub', lang))
     
     pca_res = compute_pca_analysis(ml_data['X_scaled'], ml_data['y'])
     tsne_res = compute_tsne_projections(ml_data['X_scaled'], ml_data['y'])
     
     col_pca1, col_pca2 = st.columns(2)
     with col_pca1:
-        st.plotly_chart(plot_pca_2d_scatter(pca_res['pca_df']), use_container_width=True)
+        st.plotly_chart(plot_pca_2d_scatter(pca_res['pca_df'], lang=lang), use_container_width=True)
     with col_pca2:
-        st.plotly_chart(plot_pca_variance_curve(pca_res['cumulative_variance']), use_container_width=True)
+        st.plotly_chart(plot_pca_variance_curve(pca_res['cumulative_variance'], lang=lang), use_container_width=True)
         
     # t-SNE 3D & 2D
-    st.plotly_chart(plot_tsne_3d_scatter(tsne_res['tsne_3d_df']), use_container_width=True)
+    st.plotly_chart(plot_tsne_3d_scatter(tsne_res['tsne_3d_df'], lang=lang), use_container_width=True)
     
     col_tsne2d, col_corr = st.columns([6, 6])
     with col_tsne2d:
-        st.plotly_chart(plot_tsne_2d_scatter(tsne_res['tsne_2d_df']), use_container_width=True)
+        st.plotly_chart(plot_tsne_2d_scatter(tsne_res['tsne_2d_df'], lang=lang), use_container_width=True)
     with col_corr:
-        st.plotly_chart(plot_kde_comparison(df_filtered, 'TotalWorkingYears', "Años Totales de Experiencia Laboral (KDE)", "Años de Trabajo"), use_container_width=True)
+        st.plotly_chart(plot_kde_comparison(df_filtered, 'TotalWorkingYears', t('chart_kde_exp_title', lang), t('chart_kde_exp_x', lang), lang=lang), use_container_width=True)
 
 # =============================================================================
 # TAB 4: SIMULADOR INDIVIDUAL DE DESERCIÓN (WHAT-IF SIMULATOR)
 # =============================================================================
 with tab_simulator:
     render_section_header(
-        "🔮 Simulador Interactivo de Riesgo de Deserción",
-        "Ajuste los parámetros del perfil de un empleado para predecir instantáneamente su probabilidad de renuncia y recibir recomendaciones preventivas."
+        t('sim_sec_title', lang),
+        t('sim_sec_sub', lang)
     )
     
     with st.form("employee_simulation_form"):
         col_s1, col_s2, col_s3 = st.columns(3)
         
         with col_s1:
-            st.markdown("##### 👤 **Datos Demográficos y de Puesto**")
-            sim_age = st.slider("Edad:", 18, 65, 32)
-            sim_gender = st.selectbox("Género:", ["Male", "Female"])
-            sim_marital = st.selectbox("Estado Civil:", ["Single", "Married", "Divorced"])
-            sim_dept = st.selectbox("Departamento:", all_depts)
-            sim_role = st.selectbox("Rol de Trabajo:", all_roles)
-            sim_travel = st.selectbox("Viajes de Negocio:", ["Travel_Rarely", "Travel_Frequently", "Non-Travel"])
-            sim_field = st.selectbox("Campo de Educación:", sorted(df_clean['EducationField'].unique().tolist()))
+            st.markdown(f"##### {t('sim_sec_demo', lang)}")
+            sim_age = st.slider(t('sim_age', lang), 18, 65, 32)
+            sim_gender = st.selectbox(t('sim_gender', lang), ["Male", "Female"])
+            sim_marital = st.selectbox(t('sim_marital', lang), ["Single", "Married", "Divorced"])
+            sim_dept = st.selectbox(t('sim_dept', lang), all_depts)
+            sim_role = st.selectbox(t('sim_role', lang), all_roles)
+            sim_travel = st.selectbox(t('sim_travel', lang), ["Travel_Rarely", "Travel_Frequently", "Non-Travel"])
+            sim_field = st.selectbox(t('sim_field', lang), sorted(df_clean['EducationField'].unique().tolist()))
             
         with col_s2:
-            st.markdown("##### 💼 **Compensación y Desempeño**")
-            sim_income = st.slider("Salario Mensual (USD):", 1000, 20000, 3500, step=250)
-            sim_daily_rate = st.slider("Tarifa Diaria (Daily Rate):", 100, 1500, 800)
-            sim_hourly_rate = st.slider("Tarifa por Hora (Hourly Rate):", 30, 100, 65)
-            sim_monthly_rate = st.slider("Tarifa Mensual (Monthly Rate):", 2000, 27000, 14000)
-            sim_hike = st.slider("Porcentaje de Aumento Salarial (%):", 10, 25, 14)
-            sim_stock = st.slider("Nivel de Stock Options:", 0, 3, 0)
-            sim_level = st.slider("Nivel del Puesto (Job Level 1-5):", 1, 5, 1)
-            sim_overtime = st.selectbox("Trabaja Horas Extra (OverTime):", ["Yes", "No"])
+            st.markdown(f"##### {t('sim_sec_comp', lang)}")
+            sim_income = st.slider(t('sim_income', lang), 1000, 20000, 3500, step=250)
+            sim_daily_rate = st.slider(t('sim_daily_rate', lang), 100, 1500, 800)
+            sim_hourly_rate = st.slider(t('sim_hourly_rate', lang), 30, 100, 65)
+            sim_monthly_rate = st.slider(t('sim_monthly_rate', lang), 2000, 27000, 14000)
+            sim_hike = st.slider(t('sim_hike', lang), 10, 25, 14)
+            sim_stock = st.slider(t('sim_stock', lang), 0, 3, 0)
+            sim_level = st.slider(t('sim_level', lang), 1, 5, 1)
+            sim_overtime = st.selectbox(t('sim_overtime', lang), ["Yes", "No"])
             
         with col_s3:
-            st.markdown("##### 🌟 **Satisfacción y Trayectoria**")
-            sim_env_sat = st.slider("Satisfacción con el Entorno (1-4):", 1, 4, 2)
-            sim_job_sat = st.slider("Satisfacción con el Trabajo (1-4):", 1, 4, 2)
-            sim_involve = st.slider("Involucramiento en el Trabajo (1-4):", 1, 4, 2)
-            sim_wlb = st.slider("Equilibrio Vida-Trabajo (1-4):", 1, 4, 2)
-            sim_rel_sat = st.slider("Satisfacción en Relaciones (1-4):", 1, 4, 2)
-            sim_distance = st.slider("Distancia de Casa al Trabajo (km):", 1, 30, 15)
-            sim_companies = st.slider("Empresas Previas en que ha Trabajado:", 0, 9, 2)
-            sim_total_years = st.slider("Años Totales de Experiencia:", 0, 40, 6)
-            sim_years_company = st.slider("Años en la Compañía Actual:", 0, 30, 3)
-            sim_years_role = st.slider("Años en el Rol Actual:", 0, 18, 2)
-            sim_years_promo = st.slider("Años desde Última Promoción:", 0, 15, 0)
-            sim_years_manager = st.slider("Años con el Manager Actual:", 0, 17, 2)
-            sim_trainings = st.slider("Capacitaciones el Último Año:", 0, 6, 2)
-            sim_education = st.slider("Nivel Educativo (1-5):", 1, 5, 3)
-            sim_perf_rating = st.slider("Calificación de Desempeño (1-4):", 1, 4, 3)
+            st.markdown(f"##### {t('sim_sec_sat', lang)}")
+            sim_env_sat = st.slider(t('sim_env_sat', lang), 1, 4, 2)
+            sim_job_sat = st.slider(t('sim_job_sat', lang), 1, 4, 2)
+            sim_involve = st.slider(t('sim_involve', lang), 1, 4, 2)
+            sim_wlb = st.slider(t('sim_wlb', lang), 1, 4, 2)
+            sim_rel_sat = st.slider(t('sim_rel_sat', lang), 1, 4, 2)
+            sim_distance = st.slider(t('sim_distance', lang), 1, 30, 15)
+            sim_companies = st.slider(t('sim_companies', lang), 0, 9, 2)
+            sim_total_years = st.slider(t('sim_total_years', lang), 0, 40, 6)
+            sim_years_company = st.slider(t('sim_years_company', lang), 0, 30, 3)
+            sim_years_role = st.slider(t('sim_years_role', lang), 0, 18, 2)
+            sim_years_promo = st.slider(t('sim_years_promo', lang), 0, 15, 0)
+            sim_years_manager = st.slider(t('sim_years_manager', lang), 0, 17, 2)
+            sim_trainings = st.slider(t('sim_trainings', lang), 0, 6, 2)
+            sim_education = st.slider(t('sim_education', lang), 1, 5, 3)
+            sim_perf_rating = st.slider(t('sim_perf_rating', lang), 1, 4, 3)
             
-        submit_sim = st.form_submit_button("🚀 Evaluar Riesgo de Deserción del Perfil", use_container_width=True)
+        submit_sim = st.form_submit_button(t('sim_submit_btn', lang), use_container_width=True)
         
     if submit_sim:
         sim_profile = {
@@ -451,55 +465,57 @@ with tab_simulator:
         
         pred_res = predict_single_employee(sim_profile, ml_data, model_name='svm')
         
+        # Localize risk tier label
+        prob = pred_res['probability']
+        if prob >= 0.70:
+            tier_label = t('tier_critical', lang)
+            color_variant = "danger"
+        elif prob >= 0.40:
+            tier_label = t('tier_moderate', lang)
+            color_variant = "warning"
+        else:
+            tier_label = t('tier_low', lang)
+            color_variant = "success"
+            
         st.markdown("---")
         res_col1, res_col2 = st.columns([5, 7])
         
         with res_col1:
             render_kpi_card(
-                "Nivel de Riesgo Diagnosticado",
-                f"{pred_res['risk_tier']}",
-                f"Probabilidad de Deserción: {pred_res['probability']:.1%}",
-                pred_res['risk_color']
+                t('sim_diag_title', lang),
+                tier_label,
+                f"{t('sim_diag_prob', lang)} {prob:.1%}",
+                color_variant
             )
             
         with res_col2:
-            st.markdown(f"""
-            #### 📋 **Plan de Acción Sugerido para RRHH:**
-            """)
-            if pred_res['probability'] >= 0.50:
-                st.markdown("""
-                - 🔴 **Intervención Prioritaria:** Programar una sesión 1:1 de clima laboral en los próximos 7 días.
-                - 💰 **Revisión de Compensación:** Evaluar ajuste de banda salarial o incremento de *Stock Options*.
-                - ⏱️ **Mitigación de Horas Extra:** Si el colaborador realiza *OverTime*, reducir la sobrecarga de trabajo asignando soporte operativo.
-                - 🏡 **Flexibilidad:** Ofrecer esquema de trabajo híbrido si la distancia al hogar es mayor a 10 km.
-                """)
+            st.markdown(f"#### {t('sim_action_title', lang)}")
+            if prob >= 0.40:
+                st.markdown(t('sim_action_high', lang), unsafe_allow_html=True)
             else:
-                st.markdown("""
-                - 🟢 **Perfil Estable:** El colaborador muestra indicadores consistentes de compromiso y retención.
-                - 📈 **Mantenimiento:** Continuar con los planes de desarrollo y capacitación anual para mantener el alto involucramiento.
-                """)
+                st.markdown(t('sim_action_low', lang), unsafe_allow_html=True)
 
 # =============================================================================
 # TAB 5: EXPLORADOR Y DESCARGA DE DATOS (DATA EXPLORER)
 # =============================================================================
 with tab_data:
-    render_section_header("Explorador y Exportación de Datos", "Consulte y descargue el conjunto de datos completo o filtrado.")
+    render_section_header(t('data_sec_title', lang), t('data_sec_sub', lang))
     
     col_d_info1, col_d_info2, kpi_col3 = st.columns(3)
     with col_d_info1:
-        render_kpi_card("Registros Filtrados", f"{len(df_filtered):,}", f"De un total de {len(df_raw):,}", "default")
+        render_kpi_card(t('data_kpi_filtered', lang), f"{len(df_filtered):,}", t('data_kpi_filtered_sub', lang, total=len(df_raw)), "default")
     with col_d_info2:
-        render_kpi_card("Columnas Disponibles", f"{df_filtered.shape[1]}", "Variables demográficas y laborales", "default")
+        render_kpi_card(t('data_kpi_cols', lang), f"{df_filtered.shape[1]}", t('data_kpi_cols_sub', lang), "default")
     with kpi_col3:
         retention_rate = (100.0 - (float(df_filtered['Attrition_Binary'].astype(int).mean()) * 100)) if len(df_filtered) > 0 else 100.0
-        render_kpi_card("Tasa de Retención Filtrada", f"{retention_rate:.1f}%", "Permanencia en la organización", "success")
+        render_kpi_card(t('data_kpi_retention', lang), f"{retention_rate:.1f}%", t('data_kpi_retention_sub', lang), "success")
         
     st.dataframe(df_filtered, use_container_width=True)
     
-    st.markdown(get_csv_download_link(df_filtered, "dataset_hr_filtrado.csv", "📥 Descargar Conjunto de Datos Filtrado (CSV)"), unsafe_allow_html=True)
+    st.markdown(get_csv_download_link(df_filtered, "dataset_hr_filtrado.csv", t('data_download_btn', lang)), unsafe_allow_html=True)
     
-    with st.expander("📊 Ver Resumen Estadístico Detallado (Descriptive Statistics)"):
+    with st.expander(t('data_expander_desc', lang)):
         st.dataframe(df_filtered.describe(), use_container_width=True)
         
-    with st.expander("🔍 Ver Matriz de Correlación Completa"):
-        st.plotly_chart(plot_correlation_matrix(df_filtered), use_container_width=True)
+    with st.expander(t('data_expander_corr', lang)):
+        st.plotly_chart(plot_correlation_matrix(df_filtered, lang=lang), use_container_width=True)
